@@ -213,7 +213,8 @@
     }
 
     .cell-textarea {
-      resize: vertical;
+      resize: none;
+      overflow: hidden;
       min-height: 46px;
       line-height: 1.35;
       text-align: center;
@@ -267,7 +268,8 @@
       color: #f8fafc;
       background-color: #0d1321;
       outline: none;
-      resize: vertical;
+      resize: none;
+      overflow: hidden;
     }
 
     .note-textarea:focus {
@@ -465,6 +467,13 @@
       }
     }
 
+    // Automatically adjust textarea height to fit its content cleanly on all devices
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
     // Debounced save to cloud + immediate local backup
     function scheduleSave() {
       saveLocalData();
@@ -544,10 +553,12 @@
               textarea.setAttribute('aria-label', `${col.label} - ${row.exercise}`);
               textarea.addEventListener('input', (e) => {
                 if (isRemoteUpdate) return;
+                autoResizeTextarea(e.target);
                 state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
                 scheduleSave();
               });
               td.appendChild(textarea);
+              requestAnimationFrame(() => autoResizeTextarea(textarea));
             } else {
               const input = document.createElement('input');
               input.type = 'text';
@@ -594,6 +605,7 @@
         textarea.value = note.text || '';
         textarea.addEventListener('input', (e) => {
           if (isRemoteUpdate) return;
+          autoResizeTextarea(e.target);
           state.generalNotes[nIdx].text = e.target.value;
           scheduleSave();
         });
@@ -601,6 +613,7 @@
         group.appendChild(label);
         group.appendChild(textarea);
         container.appendChild(group);
+        requestAnimationFrame(() => autoResizeTextarea(textarea));
       });
     }
 
