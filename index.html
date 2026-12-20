@@ -321,7 +321,7 @@
         <h1>תוכנית אימונים</h1>
         <div class="sync-badge offline" id="syncBadge">
           <span class="sync-dot"></span>
-          <span id="syncText">מצב לא מקוון</span>
+          <span id="syncText">מתחבר...</span>
         </div>
       </div>
       <button type="button" class="reset-btn" id="openResetModalBtn">אפס לברירת מחדל</button>
@@ -353,32 +353,25 @@
     </div>
   </div>
 
-  <!-- Lightweight Firebase Firestore Integration (ES Modules) -->
+  <!-- Lightweight Firebase Firestore Integration (ES Modules v10) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const STORAGE_KEY = 'workout_tracker_data_v1';
 
-    /* =====================================================================
-     * הגדרות Firebase לחיבור ענן (הדבק כאן את הפרטים מהפרויקט שלך):
-     * 1. היכנס ל-console.firebase.google.com ופתח פרויקט חדש חינמי.
-     * 2. הפעל Firestore Database (במצב test mode) ו-Authentication (Anonymous).
-     * 3. בהגדרות הפרויקט הוסף Web App, העתק את firebaseConfig והדבק למטה.
-     * ===================================================================== */
+    // Exact Firebase configuration for your Workout Tracker project
     const firebaseConfig = {
-      apiKey: "PASTE_YOUR_API_KEY",
-      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-      projectId: "PASTE_YOUR_PROJECT_ID",
-      storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
-      messagingSenderId: "PASTE_YOUR_SENDER_ID",
-      appId: "PASTE_YOUR_APP_ID"
+      apiKey: "AIzaSyCEB9CAZYxp8WevPpXId_fS4Ukat8Nontg",
+      authDomain: "workout-tracker-65212.firebaseapp.com",
+      projectId: "workout-tracker-65212",
+      storageBucket: "workout-tracker-65212.firebasestorage.app",
+      messagingSenderId: "34210868207",
+      appId: "1:34210868207:web:b0d58ccc1754be145ba41a"
     };
 
-    const isFirebaseConfigured =
-      firebaseConfig.apiKey &&
-      !firebaseConfig.apiKey.includes("PASTE_YOUR");
+    const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
     const DEFAULT_DATA = {
       workouts: [
@@ -409,11 +402,11 @@
             { key: 'notes', label: 'הערות', className: 'col-notes-b', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
-            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
-            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '3 x 12-15', weight: '18', notes: '' },
-            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '3 x 12-15', weight: '92.3', notes: '' },
-            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '3 x 8', weight: '10', notes: '' }
+            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '8 x 3', weight: 'כלום', notes: '' },
+            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '8 x 3', weight: 'כלום', notes: '' },
+            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '15–12 x 3', weight: '18', notes: '' },
+            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '15–12 x 3', weight: '92.3', notes: '' },
+            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '8 x 3', weight: '10', notes: '' }
           ]
         },
         {
@@ -428,7 +421,7 @@
             { exercise: 'פולי עליון רחב Lat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
             { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
             { exercise: 'סיוע מתח', weight: '', notes: '' },
-            { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ-90°' },
+            { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°' },
             { exercise: 'ירך אחורית Hamstring Curl', weight: '18', notes: '' }
           ]
         }
@@ -511,7 +504,7 @@
             generalNotes: state.generalNotes,
             updatedAt: Date.now()
           });
-          setSyncStatus('synced', 'מסונכרן לענן');
+          setSyncStatus('synced', 'מסונכרן לענן ✓');
         } catch (err) {
           console.error('Cloud save error:', err);
           setSyncStatus('error', 'שגיאת סנכרון (נשמר במכשיר)');
@@ -663,7 +656,7 @@
         currentUser = cred.user;
         if (!currentUser) return;
 
-        workoutDocRef = doc(db, 'workouts', 'main');
+        workoutDocRef = doc(db, 'workouts', 'shared_plan');
 
         onSnapshot(
           workoutDocRef,
@@ -685,27 +678,27 @@
               // Initialize cloud document with default data on first run
               scheduleSave();
             }
-            setSyncStatus('synced', 'מסונכרן לענן');
+            setSyncStatus('synced', 'מסונכרן לענן ✓');
           },
           (error) => {
             console.error('Firestore listener error:', error);
-            setSyncStatus('offline', 'מצב לא מקוון');
+            setSyncStatus('offline', 'מצב לא מקוון (נשמר במכשיר)');
           }
         );
       } catch (err) {
         console.error('Firebase init error:', err);
-        setSyncStatus('offline', 'מצב לא מקוון (שגיאת חיבור)');
+        setSyncStatus('offline', 'מצב לא מקוון (נשמר במכשיר)');
       }
     }
 
     window.addEventListener('online', () => {
       if (isFirebaseConfigured && workoutDocRef) {
-        setSyncStatus('synced', 'מסונכרן לענן');
+        setSyncStatus('synced', 'מסונכרן לענן ✓');
       }
     });
 
     window.addEventListener('offline', () => {
-      setSyncStatus('offline', 'מצב לא מקוון');
+      setSyncStatus('offline', 'מצב לא מקוון (נשמר במכשיר)');
     });
 
     // Boot app
