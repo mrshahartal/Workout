@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shahar Tal Workout/title>
+  <title>Shahar Tal Workout</title>
   <style>
     /* Reset and base styles for high speed and crisp mobile rendering */
     * {
@@ -138,7 +138,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      table-layout: fixed;
+      table-layout: auto;
       font-size: 0.92rem;
     }
 
@@ -150,6 +150,7 @@
       border: 1px solid #263354;
       text-align: center;
       font-size: 0.85rem;
+      white-space: nowrap;
     }
 
     td {
@@ -167,14 +168,45 @@
       font-weight: 600;
       text-align: center;
       word-wrap: break-word;
+      overflow-wrap: break-word;
     }
 
-    /* Column width allocations */
-    .col-exercise { width: 32%; }
-    .col-sets { width: 20%; }
-    .col-weight { width: 22%; }
-    .col-notes { width: 46%; }
-    .col-notes-b { width: 26%; }
+    /* Dynamic column width rules that adapt to content and screen width */
+    .col-exercise { width: 32%; min-width: 105px; }
+    .col-sets { width: 18%; min-width: 72px; }
+    .col-weight { width: 20%; min-width: 72px; }
+    .col-notes { width: 48%; min-width: 120px; }
+    .col-notes-b { width: 30%; min-width: 100px; }
+
+    /* Responsive adjustments for smaller phone screens */
+    @media (max-width: 520px) {
+      body {
+        padding: 8px;
+      }
+
+      table {
+        font-size: 0.84rem;
+      }
+
+      th {
+        padding: 8px 4px;
+        font-size: 0.78rem;
+        white-space: normal;
+      }
+
+      td.exercise-col,
+      .cell-input,
+      .cell-textarea {
+        padding: 8px 4px;
+        font-size: 0.84rem;
+      }
+
+      .col-exercise { min-width: 85px; }
+      .col-sets { min-width: 58px; }
+      .col-weight { min-width: 58px; }
+      .col-notes,
+      .col-notes-b { min-width: 80px; }
+    }
 
     /* Editable inputs & textareas inside table cells */
     .cell-input,
