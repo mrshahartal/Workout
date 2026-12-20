@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shahar Tal Workout</title>
+  <title>מעקב אימונים - A / B / C</title>
   <style>
     /* Reset and base styles for high speed and crisp mobile rendering */
     * {
@@ -173,10 +173,8 @@
 
     /* Dynamic column width rules that adapt to content and screen width */
     .col-exercise { width: 32%; min-width: 105px; }
-    .col-sets { width: 18%; min-width: 72px; }
     .col-weight { width: 20%; min-width: 72px; }
     .col-notes { width: 48%; min-width: 120px; }
-    .col-notes-b { width: 30%; min-width: 100px; }
 
     /* Responsive adjustments for smaller phone screens */
     @media (max-width: 520px) {
@@ -202,10 +200,8 @@
       }
 
       .col-exercise { min-width: 85px; }
-      .col-sets { min-width: 58px; }
       .col-weight { min-width: 58px; }
-      .col-notes,
-      .col-notes-b { min-width: 80px; }
+      .col-notes { min-width: 80px; }
     }
 
     /* Editable inputs & textareas inside table cells */
@@ -429,7 +425,7 @@
             { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
             { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה ידיות הכי פתוחות' },
             { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
-            { exercise: 'פטישים בישיבה', weight: '4', notes: '' }
+            { exercise: 'פטישים דאמבלים בישיבה', weight: '4', notes: '' }
           ]
         },
         {
@@ -437,16 +433,15 @@
           title: 'אימון B: כתפיים + יד אחורית',
           columns: [
             { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
-            { key: 'sets', label: 'סטים × חזרות', className: 'col-sets', editable: true, type: 'input' },
             { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
-            { key: 'notes', label: 'הערות', className: 'col-notes-b', editable: true, type: 'textarea' }
+            { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '8 x 3', weight: 'כלום', notes: '' },
-            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '8 x 3', weight: 'כלום', notes: '' },
-            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '15–12 x 3', weight: '18', notes: '' },
-            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '15–12 x 3', weight: '92.3', notes: '' },
-            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '8 x 3', weight: '10', notes: '' }
+            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', weight: 'כלום', notes: '' },
+            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', weight: 'כלום', notes: '' },
+            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', weight: '18', notes: '' },
+            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', weight: '92.3', notes: '' },
+            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', weight: '10', notes: '' }
           ]
         },
         {
@@ -491,6 +486,19 @@
     let saveDebounceTimer = null;
     let isRemoteUpdate = false;
 
+    // Strip the removed 'sets' column from Workout B even if it exists in older saved cloud/local data
+    function normalizeData(data) {
+      if (!data || !Array.isArray(data.workouts)) return data;
+      data.workouts.forEach((workout) => {
+        if (workout.id === 'B' && Array.isArray(workout.columns)) {
+          workout.columns = workout.columns.filter(
+            (col) => col.key !== 'sets' && !(col.label && col.label.includes('סטים'))
+          );
+        }
+      });
+      return data;
+    }
+
     const syncBadge = document.getElementById('syncBadge');
     const syncText = document.getElementById('syncText');
 
@@ -507,7 +515,7 @@
     function loadLocalData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeData(JSON.parse(raw));
       } catch (err) {
         console.error('Local load error:', err);
       }
@@ -705,10 +713,10 @@
               const cloudData = snapshot.data();
               if (cloudData.workouts && cloudData.generalNotes) {
                 isRemoteUpdate = true;
-                state = {
+                state = normalizeData({
                   workouts: cloudData.workouts,
                   generalNotes: cloudData.generalNotes
-                };
+                });
                 saveLocalData();
                 renderWorkouts();
                 renderGeneralNotes();
