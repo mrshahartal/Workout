@@ -44,23 +44,46 @@
     .header-title h1 {
       font-size: 1.25rem;
       color: #102a43;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
-    .save-status {
-      font-size: 0.85rem;
-      color: #0e7490;
-      font-weight: 500;
+    /* Sync status badge */
+    .sync-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: #e6f4ea;
+      color: #137333;
+      border: 1px solid #ceead6;
     }
 
-    .save-dot {
+    .sync-badge.saving {
+      background-color: #fef7e0;
+      color: #b06000;
+      border-color: #feefc3;
+    }
+
+    .sync-badge.offline {
+      background-color: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .sync-badge.error {
+      background-color: #fce8e6;
+      color: #c5221f;
+      border-color: #fad2cf;
+    }
+
+    .sync-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: #10b981;
+      background-color: currentColor;
       display: inline-block;
     }
 
@@ -216,7 +239,7 @@
       box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
     }
 
-    /* Custom inline confirmation modal (replaces native confirm/alert) */
+    /* Custom inline confirmation modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -292,13 +315,13 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Header with Auto-Save indicator and Reset Button -->
+    <!-- Top Header with Cloud Sync Status Badge and Reset Button -->
     <header>
       <div class="header-title">
         <h1>תוכנית אימונים</h1>
-        <div class="save-status" id="saveStatus">
-          <span class="save-dot"></span>
-          <span id="saveText">נשמר אוטומטית</span>
+        <div class="sync-badge offline" id="syncBadge">
+          <span class="sync-dot"></span>
+          <span id="syncText">מצב לא מקוון</span>
         </div>
       </div>
       <button type="button" class="reset-btn" id="openResetModalBtn">אפס לברירת מחדל</button>
@@ -314,7 +337,7 @@
     </section>
 
     <footer>
-      כל השינויים נשמרים אוטומטית במכשיר שלך ללא צורך באינטרנט.
+      השינויים נשמרים אוטומטית בענן (Firebase) ומגובים במכשיר לעבודה גם ללא קליטה.
     </footer>
   </div>
 
@@ -322,7 +345,7 @@
   <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
       <h3 id="modalTitle">איפוס לברירת מחדל</h3>
-      <p>האם אתה בטוח שברצונך למחוק את כל השינויים ולחזור למשקלים ולהערות המקוריים?</p>
+      <p>האם אתה בטוח שברצונך למחוק את כל השינויים ולחזור למשקלים ולהערות המקוריים בכל המכשירים?</p>
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-btn-cancel" id="cancelResetBtn">ביטול</button>
         <button type="button" class="modal-btn modal-btn-confirm" id="confirmResetBtn">כן, אפס הכל</button>
@@ -330,273 +353,366 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      'use strict';
+  <!-- Lightweight Firebase Firestore Integration (ES Modules) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      var STORAGE_KEY = 'workout_tracker_data_v1';
+    const STORAGE_KEY = 'workout_tracker_data_v1';
 
-      // Default workout data matching the exact plan
-      var DEFAULT_DATA = {
-        workouts: [
-          {
-            id: 'A',
-            title: 'אימון A: חזה + יד קדמית',
-            columns: [
-              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
-              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
-              { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
-            ],
-            rows: [
-              { exercise: 'לחיצת חזה במכונה', weight: '24.8', notes: '' },
-              { exercise: 'אינקליין', weight: 'מוט ריק', notes: '' },
-              { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
-              { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה, ידיות הכי פתוחות' },
-              { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
-              { exercise: 'פטישים דאמבלים בישיבה', weight: '4', notes: '' }
-            ]
-          },
-          {
-            id: 'B',
-            title: 'אימון B: כתפיים + יד אחורית',
-            columns: [
-              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
-              { key: 'sets', label: 'סטים × חזרות', className: 'col-sets', editable: true, type: 'input' },
-              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
-              { key: 'notes', label: 'הערות', className: 'col-notes-b', editable: true, type: 'textarea' }
-            ],
-            rows: [
-              { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
-              { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
-              { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '3 x 12–15', weight: '18', notes: '' },
-              { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '3 x 12–15', weight: '92.3', notes: '' },
-              { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '3 x 8', weight: '10', notes: '' }
-            ]
-          },
-          {
-            id: 'C',
-            title: 'אימון C: גב + רגליים',
-            columns: [
-              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
-              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
-              { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
-            ],
-            rows: [
-              { exercise: 'פולי עליון רחב Lat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
-              { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
-              { exercise: 'סיוע מתח', weight: '', notes: '' },
-              { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°' },
-              { exercise: 'ירך אחורית Hamstring Curl', weight: '18', notes: '' }
-            ]
-          }
-        ],
-        generalNotes: [
-          {
-            id: 'warmup',
-            label: 'חימום:',
-            text: 'אליפטי 10 דקות (4,4) בקצב נינוח.'
-          },
-          {
-            id: 'cooldown',
-            label: 'קירור:',
-            text: '30 דקות הליכון (6.0,4.3). הליכה איטית בסיום עד דופק באיזור 105.'
-          },
-          {
-            id: 'abs',
-            label: 'בטן:',
-            text: 'כפיפות בטן במכונה / הרמת ברכיים בתלייה: (משקל 24)'
-          }
-        ]
-      };
+    /* =====================================================================
+     * הגדרות Firebase לחיבור ענן (הדבק כאן את הפרטים מהפרויקט שלך):
+     * 1. היכנס ל-console.firebase.google.com ופתח פרויקט חדש חינמי.
+     * 2. הפעל Firestore Database (במצב test mode) ו-Authentication (Anonymous).
+     * 3. בהגדרות הפרויקט הוסף Web App, העתק את firebaseConfig והדבק למטה.
+     * ===================================================================== */
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
 
-      var state = loadData();
-      var saveTimer = null;
+    const isFirebaseConfigured =
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes("PASTE_YOUR");
 
-      function cloneDefault() {
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const DEFAULT_DATA = {
+      workouts: [
+        {
+          id: 'A',
+          title: 'אימון A: חזה + יד קדמית',
+          columns: [
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+            { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
+          ],
+          rows: [
+            { exercise: 'לחיצת חזה במכונה', weight: '24.8', notes: '' },
+            { exercise: 'אינקליין', weight: 'מוט ריק', notes: '' },
+            { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
+            { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה ידיות הכי פתוחות' },
+            { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
+            { exercise: 'פטישים דאמבלים בישיבה', weight: '4', notes: '' }
+          ]
+        },
+        {
+          id: 'B',
+          title: 'אימון B: כתפיים + יד אחורית',
+          columns: [
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'sets', label: 'סטים × חזרות', className: 'col-sets', editable: true, type: 'input' },
+            { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+            { key: 'notes', label: 'הערות', className: 'col-notes-b', editable: true, type: 'textarea' }
+          ],
+          rows: [
+            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
+            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
+            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '3 x 12-15', weight: '18', notes: '' },
+            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '3 x 12-15', weight: '92.3', notes: '' },
+            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '3 x 8', weight: '10', notes: '' }
+          ]
+        },
+        {
+          id: 'C',
+          title: 'אימון C: גב + רגליים',
+          columns: [
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+            { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
+          ],
+          rows: [
+            { exercise: 'פולי עליון רחב Lat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
+            { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
+            { exercise: 'סיוע מתח', weight: '', notes: '' },
+            { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ-90°' },
+            { exercise: 'ירך אחורית Hamstring Curl', weight: '18', notes: '' }
+          ]
+        }
+      ],
+      generalNotes: [
+        {
+          id: 'warmup',
+          label: 'חימום:',
+          text: 'אליפטי 10 דקות (4,4) בקצב נינוח.'
+        },
+        {
+          id: 'cooldown',
+          label: 'קירור:',
+          text: '30 דקות הליכון (6.0,4.3). הליכה איטית בסיום עד דופק באיזור 105.'
+        },
+        {
+          id: 'abs',
+          label: 'בטן:',
+          text: 'כפיפות בטן במכונה / הרמת ברכיים בתלייה : (משקל 24)'
+        }
+      ]
+    };
+
+    let state = loadLocalData();
+    let workoutDocRef = null;
+    let currentUser = null;
+    let saveDebounceTimer = null;
+    let isRemoteUpdate = false;
+
+    const syncBadge = document.getElementById('syncBadge');
+    const syncText = document.getElementById('syncText');
+
+    function setSyncStatus(mode, text) {
+      if (!syncBadge || !syncText) return;
+      syncBadge.className = 'sync-badge ' + mode;
+      syncText.textContent = text;
+    }
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (err) {
+        console.error('Local load error:', err);
+      }
+      return cloneDefault();
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Local save error:', err);
+      }
+    }
+
+    // Debounced save to cloud + immediate local backup
+    function scheduleSave() {
+      saveLocalData();
+
+      if (!isFirebaseConfigured || !workoutDocRef || !currentUser || !navigator.onLine) {
+        setSyncStatus('offline', 'מצב לא מקוון (נשמר במכשיר)');
+        return;
       }
 
-      function loadData() {
+      setSyncStatus('saving', 'שומר...');
+
+      if (saveDebounceTimer) {
+        clearTimeout(saveDebounceTimer);
+      }
+
+      saveDebounceTimer = setTimeout(async () => {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            return JSON.parse(raw);
-          }
+          await setDoc(workoutDocRef, {
+            workouts: state.workouts,
+            generalNotes: state.generalNotes,
+            updatedAt: Date.now()
+          });
+          setSyncStatus('synced', 'מסונכרן לענן');
         } catch (err) {
-          console.error('Error loading from localStorage:', err);
+          console.error('Cloud save error:', err);
+          setSyncStatus('error', 'שגיאת סנכרון (נשמר במכשיר)');
         }
-        return cloneDefault();
-      }
+      }, 600);
+    }
 
-      function saveData() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          flashSaveStatus('נשמר אוטומטית ✓');
-        } catch (err) {
-          console.error('Error saving to localStorage:', err);
-          flashSaveStatus('שגיאה בשמירה');
-        }
-      }
+    function renderWorkouts() {
+      const container = document.getElementById('workoutsContainer');
+      container.innerHTML = '';
 
-      function flashSaveStatus(message) {
-        var textEl = document.getElementById('saveText');
-        if (!textEl) return;
-        textEl.textContent = message;
-        if (saveTimer) {
-          clearTimeout(saveTimer);
-        }
-        saveTimer = setTimeout(function () {
-          textEl.textContent = 'נשמר אוטומטית';
-        }, 1800);
-      }
+      state.workouts.forEach((workout, wIdx) => {
+        const card = document.createElement('section');
+        card.className = 'workout-card';
 
-      function renderWorkouts() {
-        var container = document.getElementById('workoutsContainer');
-        container.innerHTML = '';
+        const title = document.createElement('div');
+        title.className = 'workout-title';
+        title.textContent = workout.title;
+        card.appendChild(title);
 
-        state.workouts.forEach(function (workout, wIdx) {
-          var card = document.createElement('section');
-          card.className = 'workout-card';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-wrapper';
 
-          var title = document.createElement('div');
-          title.className = 'workout-title';
-          title.textContent = workout.title;
-          card.appendChild(title);
+        const table = document.createElement('table');
 
-          var wrapper = document.createElement('div');
-          wrapper.className = 'table-wrapper';
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        workout.columns.forEach((col) => {
+          const th = document.createElement('th');
+          th.className = col.className;
+          th.textContent = col.label;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
 
-          var table = document.createElement('table');
+        const tbody = document.createElement('tbody');
+        workout.rows.forEach((row, rIdx) => {
+          const tr = document.createElement('tr');
 
-          // Table Header
-          var thead = document.createElement('thead');
-          var headerRow = document.createElement('tr');
-          workout.columns.forEach(function (col) {
-            var th = document.createElement('th');
-            th.className = col.className;
-            th.textContent = col.label;
-            headerRow.appendChild(th);
-          });
-          thead.appendChild(headerRow);
-          table.appendChild(thead);
+          workout.columns.forEach((col) => {
+            const td = document.createElement('td');
 
-          // Table Body
-          var tbody = document.createElement('tbody');
-          workout.rows.forEach(function (row, rIdx) {
-            var tr = document.createElement('tr');
+            if (!col.editable) {
+              td.className = 'exercise-col';
+              td.textContent = row[col.key] || '';
+            } else if (col.type === 'textarea') {
+              const textarea = document.createElement('textarea');
+              textarea.className = 'cell-textarea';
+              textarea.value = row[col.key] || '';
+              textarea.setAttribute('aria-label', `${col.label} - ${row.exercise}`);
+              textarea.addEventListener('input', (e) => {
+                if (isRemoteUpdate) return;
+                state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
+                scheduleSave();
+              });
+              td.appendChild(textarea);
+            } else {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'cell-input';
+              input.value = row[col.key] || '';
+              input.setAttribute('aria-label', `${col.label} - ${row.exercise}`);
+              input.addEventListener('input', (e) => {
+                if (isRemoteUpdate) return;
+                state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
+                scheduleSave();
+              });
+              td.appendChild(input);
+            }
 
-            workout.columns.forEach(function (col) {
-              var td = document.createElement('td');
-
-              if (!col.editable) {
-                td.className = 'exercise-col';
-                td.textContent = row[col.key] || '';
-              } else if (col.type === 'textarea') {
-                var textarea = document.createElement('textarea');
-                textarea.className = 'cell-textarea';
-                textarea.value = row[col.key] || '';
-                textarea.setAttribute('aria-label', col.label + ' - ' + row.exercise);
-                textarea.addEventListener('input', function (e) {
-                  state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
-                  saveData();
-                });
-                td.appendChild(textarea);
-              } else {
-                var input = document.createElement('input');
-                input.type = 'text';
-                input.className = 'cell-input';
-                input.value = row[col.key] || '';
-                input.setAttribute('aria-label', col.label + ' - ' + row.exercise);
-                input.addEventListener('input', function (e) {
-                  state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
-                  saveData();
-                });
-                td.appendChild(input);
-              }
-
-              tr.appendChild(td);
-            });
-
-            tbody.appendChild(tr);
+            tr.appendChild(td);
           });
 
-          table.appendChild(tbody);
-          wrapper.appendChild(table);
-          card.appendChild(wrapper);
-          container.appendChild(card);
-        });
-      }
-
-      function renderGeneralNotes() {
-        var container = document.getElementById('generalNotesContainer');
-        container.innerHTML = '';
-
-        state.generalNotes.forEach(function (note, nIdx) {
-          var group = document.createElement('div');
-          group.className = 'note-group';
-
-          var label = document.createElement('label');
-          label.className = 'note-label';
-          label.setAttribute('for', 'note_' + note.id);
-          label.textContent = note.label;
-
-          var textarea = document.createElement('textarea');
-          textarea.className = 'note-textarea';
-          textarea.id = 'note_' + note.id;
-          textarea.value = note.text || '';
-          textarea.addEventListener('input', function (e) {
-            state.generalNotes[nIdx].text = e.target.value;
-            saveData();
-          });
-
-          group.appendChild(label);
-          group.appendChild(textarea);
-          container.appendChild(group);
-        });
-      }
-
-      function setupModal() {
-        var modal = document.getElementById('resetModal');
-        var openBtn = document.getElementById('openResetModalBtn');
-        var cancelBtn = document.getElementById('cancelResetBtn');
-        var confirmBtn = document.getElementById('confirmResetBtn');
-
-        openBtn.addEventListener('click', function () {
-          modal.classList.add('active');
+          tbody.appendChild(tr);
         });
 
-        cancelBtn.addEventListener('click', function () {
-          modal.classList.remove('active');
+        table.appendChild(tbody);
+        wrapper.appendChild(table);
+        card.appendChild(wrapper);
+        container.appendChild(card);
+      });
+    }
+
+    function renderGeneralNotes() {
+      const container = document.getElementById('generalNotesContainer');
+      container.innerHTML = '';
+
+      state.generalNotes.forEach((note, nIdx) => {
+        const group = document.createElement('div');
+        group.className = 'note-group';
+
+        const label = document.createElement('label');
+        label.className = 'note-label';
+        label.setAttribute('for', `note_${note.id}`);
+        label.textContent = note.label;
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'note-textarea';
+        textarea.id = `note_${note.id}`;
+        textarea.value = note.text || '';
+        textarea.addEventListener('input', (e) => {
+          if (isRemoteUpdate) return;
+          state.generalNotes[nIdx].text = e.target.value;
+          scheduleSave();
         });
 
-        modal.addEventListener('click', function (e) {
-          if (e.target === modal) {
-            modal.classList.remove('active');
-          }
-        });
+        group.appendChild(label);
+        group.appendChild(textarea);
+        container.appendChild(group);
+      });
+    }
 
-        confirmBtn.addEventListener('click', function () {
-          state = cloneDefault();
-          saveData();
-          renderWorkouts();
-          renderGeneralNotes();
-          modal.classList.remove('active');
-          flashSaveStatus('אופס לברירת מחדל ✓');
-        });
-      }
+    function setupModal() {
+      const modal = document.getElementById('resetModal');
+      const openBtn = document.getElementById('openResetModalBtn');
+      const cancelBtn = document.getElementById('cancelResetBtn');
+      const confirmBtn = document.getElementById('confirmResetBtn');
 
-      function init() {
+      openBtn.addEventListener('click', () => modal.classList.add('active'));
+      cancelBtn.addEventListener('click', () => modal.classList.remove('active'));
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('active');
+      });
+
+      confirmBtn.addEventListener('click', () => {
+        state = cloneDefault();
         renderWorkouts();
         renderGeneralNotes();
-        setupModal();
+        scheduleSave();
+        modal.classList.remove('active');
+      });
+    }
+
+    async function initFirebase() {
+      if (!isFirebaseConfigured) {
+        setSyncStatus('offline', 'מצב לא מקוון (חבר Firebase)');
+        return;
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
+      try {
+        setSyncStatus('saving', 'מתחבר לענן...');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+        if (!currentUser) return;
+
+        workoutDocRef = doc(db, 'workouts', 'main');
+
+        onSnapshot(
+          workoutDocRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const cloudData = snapshot.data();
+              if (cloudData.workouts && cloudData.generalNotes) {
+                isRemoteUpdate = true;
+                state = {
+                  workouts: cloudData.workouts,
+                  generalNotes: cloudData.generalNotes
+                };
+                saveLocalData();
+                renderWorkouts();
+                renderGeneralNotes();
+                isRemoteUpdate = false;
+              }
+            } else {
+              // Initialize cloud document with default data on first run
+              scheduleSave();
+            }
+            setSyncStatus('synced', 'מסונכרן לענן');
+          },
+          (error) => {
+            console.error('Firestore listener error:', error);
+            setSyncStatus('offline', 'מצב לא מקוון');
+          }
+        );
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncStatus('offline', 'מצב לא מקוון (שגיאת חיבור)');
       }
-    })();
+    }
+
+    window.addEventListener('online', () => {
+      if (isFirebaseConfigured && workoutDocRef) {
+        setSyncStatus('synced', 'מסונכרן לענן');
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      setSyncStatus('offline', 'מצב לא מקוון');
+    });
+
+    // Boot app
+    renderWorkouts();
+    renderGeneralNotes();
+    setupModal();
+    initFirebase();
   </script>
 </body>
 </html>
