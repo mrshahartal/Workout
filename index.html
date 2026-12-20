@@ -14,11 +14,13 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #f4f7fa;
-      color: #1f2937;
+      background: radial-gradient(circle at top center, #0e2a3a 0%, #071925 60%, #040d14 100%);
+      background-attachment: fixed;
+      color: #e2e8f0;
       line-height: 1.4;
       padding: 12px;
       -webkit-text-size-adjust: 100%;
+      min-height: 100vh;
     }
 
     .container {
@@ -33,18 +35,22 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      background-color: #ffffff;
+      background-color: #172038;
       padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid #d9e2ec;
+      border-radius: 14px;
+      border: 1px solid #2b3a5f;
       margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .header-title h1 {
-      font-size: 1.25rem;
-      color: #102a43;
-      margin-bottom: 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #93c5fd 0%, #67e8f9 50%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
     }
 
     /* Sync status badge */
@@ -56,27 +62,27 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background-color: #e6f4ea;
-      color: #137333;
-      border: 1px solid #ceead6;
+      background-color: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .sync-badge.saving {
-      background-color: #fef7e0;
-      color: #b06000;
-      border-color: #feefc3;
+      background-color: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
     }
 
     .sync-badge.offline {
-      background-color: #f1f5f9;
-      color: #475569;
-      border-color: #cbd5e1;
+      background-color: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.3);
     }
 
     .sync-badge.error {
-      background-color: #fce8e6;
-      color: #c5221f;
-      border-color: #fad2cf;
+      background-color: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.4);
     }
 
     .sync-dot {
@@ -88,9 +94,9 @@
     }
 
     .reset-btn {
-      background-color: #ffffff;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 0.85rem;
@@ -100,26 +106,26 @@
     }
 
     .reset-btn:active {
-      background-color: #fee2e2;
+      background-color: rgba(239, 68, 68, 0.28);
     }
 
     /* Workout section cards */
     .workout-card {
-      background-color: #ffffff;
-      border-radius: 12px;
-      border: 1px solid #d9e2ec;
+      background-color: #172038;
+      border-radius: 14px;
+      border: 1px solid #2b3a5f;
       margin-bottom: 18px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
 
     .workout-title {
-      background-color: #eaf1f8;
-      color: #102a43;
+      background-color: #1d2946;
+      color: #7dd3fc;
       font-size: 1.1rem;
       font-weight: 700;
       padding: 12px 14px;
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1px solid #2b3a5f;
       text-align: center;
     }
 
@@ -137,27 +143,27 @@
     }
 
     th {
-      background-color: #f1f5f9;
-      color: #334e68;
+      background-color: #121a2e;
+      color: #fbbf24;
       font-weight: 700;
       padding: 10px 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #263354;
       text-align: center;
       font-size: 0.85rem;
     }
 
     td {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #263354;
       padding: 0;
       vertical-align: middle;
-      background-color: #ffffff;
+      background-color: #0d1321;
     }
 
     /* Locked exercise column */
     td.exercise-col {
       padding: 10px 8px;
-      background-color: #f8fafc;
-      color: #102a43;
+      background-color: #151e34;
+      color: #e2e8f0;
       font-weight: 600;
       text-align: center;
       word-wrap: break-word;
@@ -176,7 +182,7 @@
       width: 100%;
       border: none;
       background: transparent;
-      color: #1f2937;
+      color: #f8fafc;
       font-family: inherit;
       font-size: 0.92rem;
       padding: 10px 8px;
@@ -195,8 +201,8 @@
 
     .cell-input:focus,
     .cell-textarea:focus {
-      background-color: #e0f2fe;
-      box-shadow: inset 0 0 0 2px #0284c7;
+      background-color: #182542;
+      box-shadow: inset 0 0 0 2px #38bdf8;
     }
 
     /* General Notes Card */
@@ -216,34 +222,34 @@
     .note-label {
       font-size: 0.92rem;
       font-weight: 700;
-      color: #102a43;
+      color: #fbbf24;
     }
 
     .note-textarea {
       width: 100%;
       min-height: 52px;
       padding: 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #2b3a5f;
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.92rem;
-      color: #1f2937;
-      background-color: #f8fafc;
+      color: #f8fafc;
+      background-color: #0d1321;
       outline: none;
       resize: vertical;
     }
 
     .note-textarea:focus {
-      background-color: #ffffff;
-      border-color: #0284c7;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+      background-color: #11192c;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
 
     /* Custom inline confirmation modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background-color: rgba(15, 23, 42, 0.55);
+      background-color: rgba(4, 13, 20, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -256,24 +262,25 @@
     }
 
     .modal-box {
-      background-color: #ffffff;
-      border-radius: 12px;
+      background-color: #172038;
+      border: 1px solid #2b3a5f;
+      border-radius: 14px;
       padding: 20px;
       width: 100%;
       max-width: 340px;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
     .modal-box h3 {
       font-size: 1.1rem;
-      color: #102a43;
+      color: #7dd3fc;
       margin-bottom: 8px;
     }
 
     .modal-box p {
       font-size: 0.92rem;
-      color: #486581;
+      color: #cbd5e1;
       margin-bottom: 18px;
     }
 
@@ -290,26 +297,27 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #2b3a5f;
     }
 
     .modal-btn-cancel {
-      background-color: #f1f5f9;
-      color: #334e68;
+      background-color: #1e2a4a;
+      color: #e2e8f0;
     }
 
     .modal-btn-confirm {
       background-color: #dc2626;
       color: #ffffff;
-      border-color: #dc2626;
+      border-color: #ef4444;
     }
 
     footer {
       text-align: center;
-      font-size: 0.8rem;
-      color: #627d98;
+      font-size: 0.82rem;
+      color: #fbbf24;
       margin-top: 8px;
       margin-bottom: 18px;
+      opacity: 0.9;
     }
   </style>
 </head>
