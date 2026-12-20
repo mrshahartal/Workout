@@ -226,6 +226,16 @@
       box-shadow: inset 0 0 0 2px #38bdf8;
     }
 
+    /* Highlighted color for the editable exercise column */
+    td.exercise-cell {
+      background-color: #131c31;
+    }
+
+    td.exercise-cell .cell-textarea {
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
     /* General Notes Card */
     .notes-body {
       padding: 14px;
@@ -520,6 +530,9 @@
 
           workout.columns.forEach((col) => {
             const td = document.createElement('td');
+            if (col.key === 'exercise') {
+              td.className = 'exercise-cell';
+            }
 
             if (!col.editable) {
               td.className = 'exercise-col';
