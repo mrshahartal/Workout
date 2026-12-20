@@ -216,7 +216,8 @@
       resize: vertical;
       min-height: 46px;
       line-height: 1.35;
-      text-align: right;
+      text-align: center;
+      align-content: center;
     }
 
     .cell-input:focus,
@@ -328,7 +329,7 @@
           id: 'A',
           title: 'אימון A: חזה + יד קדמית',
           columns: [
-            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: true, type: 'textarea' },
             { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
             { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
@@ -345,7 +346,7 @@
           id: 'B',
           title: 'אימון B: כתפיים + יד אחורית',
           columns: [
-            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: true, type: 'textarea' },
             { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
             { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
@@ -361,7 +362,7 @@
           id: 'C',
           title: 'אימון C: גב + רגליים',
           columns: [
-            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: true, type: 'textarea' },
             { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
             { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
@@ -400,24 +401,24 @@
     let isRemoteUpdate = false;
 
     // Strip the removed 'sets' column from Workout B and sync exercise names (e.g. \n) from DEFAULT_DATA
-    // while keeping all user-saved weights and notes intact.
+    // Strip the removed 'sets' column from Workout B and make the 'exercise' column editable (RW)
+    // while keeping all user-saved exercise names, weights, and notes intact.
     function normalizeData(data) {
       if (!data || !Array.isArray(data.workouts)) return data;
       data.workouts.forEach((workout) => {
-        if (workout.id === 'B' && Array.isArray(workout.columns)) {
-          workout.columns = workout.columns.filter(
-            (col) => col.key !== 'sets' && !(col.label && col.label.includes('סטים'))
-          );
-        }
+        if (Array.isArray(workout.columns)) {
+          if (workout.id === 'B') {
+            workout.columns = workout.columns.filter(
+              (col) => col.key !== 'sets' && !(col.label && col.label.includes('סטים'))
+            );
+          }
 
-        // Keep exercise names in sync with DEFAULT_DATA (so \n line breaks apply without resetting weights/notes)
-        const defaultWorkout = DEFAULT_DATA.workouts.find((w) => w.id === workout.id);
-        if (defaultWorkout && Array.isArray(workout.rows)) {
-          workout.rows.forEach((row, idx) => {
-            if (defaultWorkout.rows[idx]) {
-              row.exercise = defaultWorkout.rows[idx].exercise;
-            }
-          });
+          // Ensure the exercise column is editable (RW) even when loaded from older Firebase data
+          const exerciseCol = workout.columns.find((col) => col.key === 'exercise');
+          if (exerciseCol) {
+            exerciseCol.editable = true;
+            exerciseCol.type = 'textarea';
+          }
         }
       });
       return data;
