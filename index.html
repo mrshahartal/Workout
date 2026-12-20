@@ -93,22 +93,6 @@
       display: inline-block;
     }
 
-    .reset-btn {
-      background-color: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .reset-btn:active {
-      background-color: rgba(239, 68, 68, 0.28);
-    }
-
     /* Workout section cards */
     .workout-card {
       background-color: #172038;
@@ -139,7 +123,7 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: auto;
-      font-size: 0.92rem;
+      font-size: 1rem;
     }
 
     th {
@@ -149,7 +133,7 @@
       padding: 10px 8px;
       border: 1px solid #263354;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.92rem;
       white-space: nowrap;
     }
 
@@ -184,20 +168,20 @@
       }
 
       table {
-        font-size: 0.84rem;
+        font-size: 0.92rem;
       }
 
       th {
         padding: 8px 4px;
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         white-space: normal;
       }
 
       td.exercise-col,
       .cell-input,
       .cell-textarea {
-        padding: 8px 4px;
-        font-size: 0.84rem;
+        padding: 8px 5px;
+        font-size: 0.92rem;
       }
 
       .col-exercise { min-width: 85px; }
@@ -213,7 +197,7 @@
       background: transparent;
       color: #f8fafc;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 1rem;
       padding: 10px 8px;
       text-align: center;
       outline: none;
@@ -274,72 +258,6 @@
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
 
-    /* Custom inline confirmation modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(4, 13, 20, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-box {
-      background-color: #172038;
-      border: 1px solid #2b3a5f;
-      border-radius: 14px;
-      padding: 20px;
-      width: 100%;
-      max-width: 340px;
-      text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-box h3 {
-      font-size: 1.1rem;
-      color: #7dd3fc;
-      margin-bottom: 8px;
-    }
-
-    .modal-box p {
-      font-size: 0.92rem;
-      color: #cbd5e1;
-      margin-bottom: 18px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .modal-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #2b3a5f;
-    }
-
-    .modal-btn-cancel {
-      background-color: #1e2a4a;
-      color: #e2e8f0;
-    }
-
-    .modal-btn-confirm {
-      background-color: #dc2626;
-      color: #ffffff;
-      border-color: #ef4444;
-    }
-
     footer {
       text-align: center;
       font-size: 0.82rem;
@@ -352,7 +270,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Header with Cloud Sync Status Badge and Reset Button -->
+    <!-- Top Header with Cloud Sync Status Badge -->
     <header>
       <div class="header-title">
         <h1>תוכנית אימונים</h1>
@@ -361,7 +279,6 @@
           <span id="syncText">מתחבר...</span>
         </div>
       </div>
-      <button type="button" class="reset-btn" id="openResetModalBtn">אפס לברירת מחדל</button>
     </header>
 
     <!-- Dynamic workout tables container -->
@@ -376,18 +293,6 @@
     <footer>
       השינויים נשמרים אוטומטית בענן (Firebase) ומגובים במכשיר לעבודה גם ללא קליטה.
     </footer>
-  </div>
-
-  <!-- Custom Reset Confirmation Modal -->
-  <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <h3 id="modalTitle">איפוס לברירת מחדל</h3>
-      <p>האם אתה בטוח שברצונך למחוק את כל השינויים ולחזור למשקלים ולהערות המקוריים בכל המכשירים?</p>
-      <div class="modal-actions">
-        <button type="button" class="modal-btn modal-btn-cancel" id="cancelResetBtn">ביטול</button>
-        <button type="button" class="modal-btn modal-btn-confirm" id="confirmResetBtn">כן, אפס הכל</button>
-      </div>
-    </div>
   </div>
 
   <!-- Lightweight Firebase Firestore Integration (ES Modules v10) -->
@@ -443,6 +348,22 @@
             { exercise: 'פרפר הפוך\n(מכונה)', weight: '18', notes: '' },
             { exercise: 'מקבילים במכונה\n(מתח בסיוע)', weight: '92.3', notes: '' },
             { exercise: 'פשיטת מרפקים בפולי עליון\n(צמות/מוט ישר)', weight: '10', notes: '' }
+          ]
+        },
+        {
+          id: 'B',
+          title: 'אימון B: כתפיים + יד אחורית',
+          columns: [
+            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+            { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+            { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
+          ],
+          rows: [
+            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', weight: 'כלום', notes: '' },
+            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', weight: 'כלום', notes: '' },
+            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', weight: '18', notes: '' },
+            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', weight: '92.3', notes: '' },
+            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', weight: '10', notes: '' }
           ]
         },
         {
@@ -569,7 +490,7 @@
           console.error('Cloud save error:', err);
           setSyncStatus('error', 'שגיאת סנכרון (נשמר במכשיר)');
         }
-      }, 600);
+      }, 2000);
     }
 
     function renderWorkouts() {
@@ -678,28 +599,6 @@
       });
     }
 
-    function setupModal() {
-      const modal = document.getElementById('resetModal');
-      const openBtn = document.getElementById('openResetModalBtn');
-      const cancelBtn = document.getElementById('cancelResetBtn');
-      const confirmBtn = document.getElementById('confirmResetBtn');
-
-      openBtn.addEventListener('click', () => modal.classList.add('active'));
-      cancelBtn.addEventListener('click', () => modal.classList.remove('active'));
-
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('active');
-      });
-
-      confirmBtn.addEventListener('click', () => {
-        state = cloneDefault();
-        renderWorkouts();
-        renderGeneralNotes();
-        scheduleSave();
-        modal.classList.remove('active');
-      });
-    }
-
     async function initFirebase() {
       if (!isFirebaseConfigured) {
         setSyncStatus('offline', 'מצב לא מקוון (חבר Firebase)');
@@ -730,8 +629,12 @@
                   generalNotes: cloudData.generalNotes
                 });
                 saveLocalData();
-                renderWorkouts();
-                renderGeneralNotes();
+                // Avoid re-rendering while user is actively typing in a field
+                const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                  renderWorkouts();
+                  renderGeneralNotes();
+                }
                 isRemoteUpdate = false;
               }
             } else {
@@ -764,7 +667,6 @@
     // Boot app
     renderWorkouts();
     renderGeneralNotes();
-    setupModal();
     initFirebase();
   </script>
 </body>
