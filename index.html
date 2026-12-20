@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מעקב אימונים - A / B / C</title>
+  <style>
+    /* Reset and base styles for high speed and crisp mobile rendering */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f7fa;
+      color: #1f2937;
+      line-height: 1.4;
+      padding: 12px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header section */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background-color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #d9e2ec;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      color: #102a43;
+      margin-bottom: 2px;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: #0e7490;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      display: inline-block;
+    }
+
+    .reset-btn {
+      background-color: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .reset-btn:active {
+      background-color: #fee2e2;
+    }
+
+    /* Workout section cards */
+    .workout-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #d9e2ec;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .workout-title {
+      background-color: #eaf1f8;
+      color: #102a43;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: center;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: #334e68;
+      font-weight: 700;
+      padding: 10px 8px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 0;
+      vertical-align: middle;
+      background-color: #ffffff;
+    }
+
+    /* Locked exercise column */
+    td.exercise-col {
+      padding: 10px 8px;
+      background-color: #f8fafc;
+      color: #102a43;
+      font-weight: 600;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    /* Column width allocations */
+    .col-exercise { width: 32%; }
+    .col-sets { width: 20%; }
+    .col-weight { width: 22%; }
+    .col-notes { width: 46%; }
+    .col-notes-b { width: 26%; }
+
+    /* Editable inputs & textareas inside table cells */
+    .cell-input,
+    .cell-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #1f2937;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 8px;
+      text-align: center;
+      outline: none;
+      display: block;
+      border-radius: 0;
+    }
+
+    .cell-textarea {
+      resize: vertical;
+      min-height: 46px;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .cell-input:focus,
+    .cell-textarea:focus {
+      background-color: #e0f2fe;
+      box-shadow: inset 0 0 0 2px #0284c7;
+    }
+
+    /* General Notes Card */
+    .notes-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .note-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #102a43;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: #1f2937;
+      background-color: #f8fafc;
+      outline: none;
+      resize: vertical;
+    }
+
+    .note-textarea:focus {
+      background-color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+
+    /* Custom inline confirmation modal (replaces native confirm/alert) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-box h3 {
+      font-size: 1.1rem;
+      color: #102a43;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.92rem;
+      color: #486581;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+    }
+
+    .modal-btn-cancel {
+      background-color: #f1f5f9;
+      color: #334e68;
+    }
+
+    .modal-btn-confirm {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #627d98;
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header with Auto-Save indicator and Reset Button -->
+    <header>
+      <div class="header-title">
+        <h1>תוכנית אימונים</h1>
+        <div class="save-status" id="saveStatus">
+          <span class="save-dot"></span>
+          <span id="saveText">נשמר אוטומטית</span>
+        </div>
+      </div>
+      <button type="button" class="reset-btn" id="openResetModalBtn">אפס לברירת מחדל</button>
+    </header>
+
+    <!-- Dynamic workout tables container -->
+    <main id="workoutsContainer"></main>
+
+    <!-- General Notes Section -->
+    <section class="workout-card">
+      <div class="workout-title">דגשים כלליים (חימום / קירור / בטן)</div>
+      <div class="notes-body" id="generalNotesContainer"></div>
+    </section>
+
+    <footer>
+      כל השינויים נשמרים אוטומטית במכשיר שלך ללא צורך באינטרנט.
+    </footer>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">איפוס לברירת מחדל</h3>
+      <p>האם אתה בטוח שברצונך למחוק את כל השינויים ולחזור למשקלים ולהערות המקוריים?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel" id="cancelResetBtn">ביטול</button>
+        <button type="button" class="modal-btn modal-btn-confirm" id="confirmResetBtn">כן, אפס הכל</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'workout_tracker_data_v1';
+
+      // Default workout data matching the exact plan
+      var DEFAULT_DATA = {
+        workouts: [
+          {
+            id: 'A',
+            title: 'אימון A: חזה + יד קדמית',
+            columns: [
+              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+              { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
+            ],
+            rows: [
+              { exercise: 'לחיצת חזה במכונה', weight: '24.8', notes: '' },
+              { exercise: 'אינקליין', weight: 'מוט ריק', notes: '' },
+              { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
+              { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה, ידיות הכי פתוחות' },
+              { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
+              { exercise: 'פטישים דאמבלים בישיבה', weight: '4', notes: '' }
+            ]
+          },
+          {
+            id: 'B',
+            title: 'אימון B: כתפיים + יד אחורית',
+            columns: [
+              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+              { key: 'sets', label: 'סטים × חזרות', className: 'col-sets', editable: true, type: 'input' },
+              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+              { key: 'notes', label: 'הערות', className: 'col-notes-b', editable: true, type: 'textarea' }
+            ],
+            rows: [
+              { exercise: 'לחיצת כתפיים בישיבה (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
+              { exercise: 'הרחקת כתפיים לצדדים (מכונה)', sets: '3 x 8', weight: 'כלום', notes: '' },
+              { exercise: 'פרפר הפוך במכונה (כתף אחורית)', sets: '3 x 12–15', weight: '18', notes: '' },
+              { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', sets: '3 x 12–15', weight: '92.3', notes: '' },
+              { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', sets: '3 x 8', weight: '10', notes: '' }
+            ]
+          },
+          {
+            id: 'C',
+            title: 'אימון C: גב + רגליים',
+            columns: [
+              { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
+              { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
+              { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
+            ],
+            rows: [
+              { exercise: 'פולי עליון רחב Lat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
+              { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
+              { exercise: 'סיוע מתח', weight: '', notes: '' },
+              { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°' },
+              { exercise: 'ירך אחורית Hamstring Curl', weight: '18', notes: '' }
+            ]
+          }
+        ],
+        generalNotes: [
+          {
+            id: 'warmup',
+            label: 'חימום:',
+            text: 'אליפטי 10 דקות (4,4) בקצב נינוח.'
+          },
+          {
+            id: 'cooldown',
+            label: 'קירור:',
+            text: '30 דקות הליכון (6.0,4.3). הליכה איטית בסיום עד דופק באיזור 105.'
+          },
+          {
+            id: 'abs',
+            label: 'בטן:',
+            text: 'כפיפות בטן במכונה / הרמת ברכיים בתלייה: (משקל 24)'
+          }
+        ]
+      };
+
+      var state = loadData();
+      var saveTimer = null;
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            return JSON.parse(raw);
+          }
+        } catch (err) {
+          console.error('Error loading from localStorage:', err);
+        }
+        return cloneDefault();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          flashSaveStatus('נשמר אוטומטית ✓');
+        } catch (err) {
+          console.error('Error saving to localStorage:', err);
+          flashSaveStatus('שגיאה בשמירה');
+        }
+      }
+
+      function flashSaveStatus(message) {
+        var textEl = document.getElementById('saveText');
+        if (!textEl) return;
+        textEl.textContent = message;
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+        }
+        saveTimer = setTimeout(function () {
+          textEl.textContent = 'נשמר אוטומטית';
+        }, 1800);
+      }
+
+      function renderWorkouts() {
+        var container = document.getElementById('workoutsContainer');
+        container.innerHTML = '';
+
+        state.workouts.forEach(function (workout, wIdx) {
+          var card = document.createElement('section');
+          card.className = 'workout-card';
+
+          var title = document.createElement('div');
+          title.className = 'workout-title';
+          title.textContent = workout.title;
+          card.appendChild(title);
+
+          var wrapper = document.createElement('div');
+          wrapper.className = 'table-wrapper';
+
+          var table = document.createElement('table');
+
+          // Table Header
+          var thead = document.createElement('thead');
+          var headerRow = document.createElement('tr');
+          workout.columns.forEach(function (col) {
+            var th = document.createElement('th');
+            th.className = col.className;
+            th.textContent = col.label;
+            headerRow.appendChild(th);
+          });
+          thead.appendChild(headerRow);
+          table.appendChild(thead);
+
+          // Table Body
+          var tbody = document.createElement('tbody');
+          workout.rows.forEach(function (row, rIdx) {
+            var tr = document.createElement('tr');
+
+            workout.columns.forEach(function (col) {
+              var td = document.createElement('td');
+
+              if (!col.editable) {
+                td.className = 'exercise-col';
+                td.textContent = row[col.key] || '';
+              } else if (col.type === 'textarea') {
+                var textarea = document.createElement('textarea');
+                textarea.className = 'cell-textarea';
+                textarea.value = row[col.key] || '';
+                textarea.setAttribute('aria-label', col.label + ' - ' + row.exercise);
+                textarea.addEventListener('input', function (e) {
+                  state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
+                  saveData();
+                });
+                td.appendChild(textarea);
+              } else {
+                var input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'cell-input';
+                input.value = row[col.key] || '';
+                input.setAttribute('aria-label', col.label + ' - ' + row.exercise);
+                input.addEventListener('input', function (e) {
+                  state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
+                  saveData();
+                });
+                td.appendChild(input);
+              }
+
+              tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+          });
+
+          table.appendChild(tbody);
+          wrapper.appendChild(table);
+          card.appendChild(wrapper);
+          container.appendChild(card);
+        });
+      }
+
+      function renderGeneralNotes() {
+        var container = document.getElementById('generalNotesContainer');
+        container.innerHTML = '';
+
+        state.generalNotes.forEach(function (note, nIdx) {
+          var group = document.createElement('div');
+          group.className = 'note-group';
+
+          var label = document.createElement('label');
+          label.className = 'note-label';
+          label.setAttribute('for', 'note_' + note.id);
+          label.textContent = note.label;
+
+          var textarea = document.createElement('textarea');
+          textarea.className = 'note-textarea';
+          textarea.id = 'note_' + note.id;
+          textarea.value = note.text || '';
+          textarea.addEventListener('input', function (e) {
+            state.generalNotes[nIdx].text = e.target.value;
+            saveData();
+          });
+
+          group.appendChild(label);
+          group.appendChild(textarea);
+          container.appendChild(group);
+        });
+      }
+
+      function setupModal() {
+        var modal = document.getElementById('resetModal');
+        var openBtn = document.getElementById('openResetModalBtn');
+        var cancelBtn = document.getElementById('cancelResetBtn');
+        var confirmBtn = document.getElementById('confirmResetBtn');
+
+        openBtn.addEventListener('click', function () {
+          modal.classList.add('active');
+        });
+
+        cancelBtn.addEventListener('click', function () {
+          modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) {
+            modal.classList.remove('active');
+          }
+        });
+
+        confirmBtn.addEventListener('click', function () {
+          state = cloneDefault();
+          saveData();
+          renderWorkouts();
+          renderGeneralNotes();
+          modal.classList.remove('active');
+          flashSaveStatus('אופס לברירת מחדל ✓');
+        });
+      }
+
+      function init() {
+        renderWorkouts();
+        renderGeneralNotes();
+        setupModal();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
