@@ -426,7 +426,7 @@
             { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
             { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה ידיות הכי פתוחות' },
             { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
-            { exercise: 'פטישים בישיבה', weight: '4', notes: '' }
+            { exercise: 'פטישים דאמבלים בישיבה', weight: '4', notes: '' }
           ]
         },
         {
@@ -454,11 +454,11 @@
             { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'פולי עליון רחב\nLat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
+            { exercise: 'פולי עליון רחב Lat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
             { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
             { exercise: 'סיוע מתח', weight: '', notes: '' },
             { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°' },
-            { exercise: 'ירך אחורית\nHamstring Curl', weight: '18', notes: '' }
+            { exercise: 'ירך אחורית Hamstring Curl', weight: '18', notes: '' }
           ]
         }
       ],
@@ -487,7 +487,8 @@
     let saveDebounceTimer = null;
     let isRemoteUpdate = false;
 
-    // Strip the removed 'sets' column from Workout B even if it exists in older saved cloud/local data
+    // Strip the removed 'sets' column from Workout B and sync exercise names (e.g. \n) from DEFAULT_DATA
+    // while keeping all user-saved weights and notes intact.
     function normalizeData(data) {
       if (!data || !Array.isArray(data.workouts)) return data;
       data.workouts.forEach((workout) => {
@@ -495,6 +496,16 @@
           workout.columns = workout.columns.filter(
             (col) => col.key !== 'sets' && !(col.label && col.label.includes('סטים'))
           );
+        }
+
+        // Keep exercise names in sync with DEFAULT_DATA (so \n line breaks apply without resetting weights/notes)
+        const defaultWorkout = DEFAULT_DATA.workouts.find((w) => w.id === workout.id);
+        if (defaultWorkout && Array.isArray(workout.rows)) {
+          workout.rows.forEach((row, idx) => {
+            if (defaultWorkout.rows[idx]) {
+              row.exercise = defaultWorkout.rows[idx].exercise;
+            }
+          });
         }
       });
       return data;
