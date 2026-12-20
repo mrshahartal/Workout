@@ -31,9 +31,10 @@
     /* Header section */
     header {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      flex-wrap: wrap;
+      flex-direction: column;
+      text-align: center;
       gap: 10px;
       background-color: #172038;
       padding: 14px 16px;
@@ -41,6 +42,12 @@
       border: 1px solid #2b3a5f;
       margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .header-title h1 {
@@ -348,22 +355,6 @@
             { exercise: 'פרפר הפוך\n(מכונה)', weight: '18', notes: '' },
             { exercise: 'מקבילים במכונה\n(מתח בסיוע)', weight: '92.3', notes: '' },
             { exercise: 'פשיטת מרפקים בפולי עליון\n(צמות/מוט ישר)', weight: '10', notes: '' }
-          ]
-        },
-        {
-          id: 'B',
-          title: 'אימון B: כתפיים + יד אחורית',
-          columns: [
-            { key: 'exercise', label: 'תרגיל', className: 'col-exercise', editable: false },
-            { key: 'weight', label: 'משקל', className: 'col-weight', editable: true, type: 'input' },
-            { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
-          ],
-          rows: [
-            { exercise: 'לחיצת כתפיים בישיבה (מכונה)', weight: 'כלום', notes: '' },
-            { exercise: 'הרחקת כתפיים לצדדים (מכונה)', weight: 'כלום', notes: '' },
-            { exercise: 'פרפר הפוך במכונה (כתף אחורית)', weight: '18', notes: '' },
-            { exercise: 'מקבילים במכונה (מכונת מתח בסיוע)', weight: '92.3', notes: '' },
-            { exercise: 'פשיטת מרפקים בפולי עליון (צמות / מוט ישר)', weight: '10', notes: '' }
           ]
         },
         {
