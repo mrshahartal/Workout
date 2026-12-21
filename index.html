@@ -125,6 +125,97 @@
     }
 
     /* 90-second rest countdown timer button */
+    .rest-timer-controls {
+      display: inline-flex;
+      align-items: center;
+      background-color: #0d1321;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      direction: ltr;
+    }
+
+    .rest-timer-controls.running {
+      background-color: rgba(251, 191, 36, 0.16);
+      border-color: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+    }
+
+    .rest-timer-controls.done {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .rest-timer-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: none;
+      padding: 5px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+      direction: ltr;
+    }
+
+    .rest-timer-btn:active {
+      opacity: 0.75;
+    }
+
+    .rest-timer-controls.running .rest-timer-btn {
+      color: #fbbf24;
+    }
+
+    .rest-timer-controls.done .rest-timer-btn {
+      color: #6ee7b7;
+    }
+
+    .rest-timer-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0 7px;
+      height: 100%;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      user-select: none;
+    }
+
+    .rest-timer-controls.running .rest-timer-select-wrap {
+      border-left-color: rgba(251, 191, 36, 0.35);
+      color: #fbbf24;
+    }
+
+    .rest-timer-controls.done .rest-timer-select-wrap {
+      border-left-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .rest-timer-select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .rest-timer-select:focus {
+      border-color: #38bdf8;
+    }
+
     .rest-timer-btn {
       background-color: #0d1321;
       color: #e2e8f0;
@@ -290,6 +381,13 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+
+    .note-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .note-label {
@@ -508,15 +606,48 @@
       }
     }
 
-    // Automatically adjust textarea height to fit its content cleanly on all devices
     function autoResizeTextarea(el) {
       if (!el) return;
       el.style.height = 'auto';
       el.style.height = el.scrollHeight + 'px';
     }
 
-    // Track active 90-second rest timers per workout ID so they stay accurate
+    // Track active rest timers and saved durations per workout ID
     const activeTimers = {};
+    const TIMER_DURATIONS_KEY = 'workout_timer_durations_v1';
+    const TIMER_OPTIONS = [
+      { value: 60, label: '1:00' },
+      { value: 75, label: '1:15' },
+      { value: 90, label: '1:30' },
+      { value: 105, label: '1:45' },
+      { value: 120, label: '2:00' }
+    ];
+
+    function getSavedTimerDuration(workoutId) {
+      try {
+        const raw = localStorage.getItem(TIMER_DURATIONS_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          if (map && typeof map[workoutId] === 'number' && map[workoutId] >= 60 && map[workoutId] <= 120) {
+            return map[workoutId];
+          }
+        }
+      } catch (err) {
+        // Ignore storage errors
+      }
+      return 90;
+    }
+
+    function saveTimerDuration(workoutId, seconds) {
+      try {
+        const raw = localStorage.getItem(TIMER_DURATIONS_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[workoutId] = seconds;
+        localStorage.setItem(TIMER_DURATIONS_KEY, JSON.stringify(map));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
 
     function formatSeconds(sec) {
       const m = Math.floor(sec / 60);
@@ -546,24 +677,57 @@
     }
 
     function createRestTimerButton(workoutId) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'rest-timer-controls';
+      wrapper.setAttribute('data-timer-wrap-id', workoutId);
+
+      let selectedSeconds = getSavedTimerDuration(workoutId);
+
+      const selectWrap = document.createElement('div');
+      selectWrap.className = 'rest-timer-select-wrap';
+      selectWrap.title = 'בחר משך הפסקה';
+      selectWrap.textContent = '▾';
+
+      const select = document.createElement('select');
+      select.className = 'rest-timer-select';
+      select.setAttribute('aria-label', 'בחירת משך הפסקה');
+      TIMER_OPTIONS.forEach((opt) => {
+        const optionEl = document.createElement('option');
+        optionEl.value = String(opt.value);
+        optionEl.textContent = opt.label;
+        if (opt.value === selectedSeconds) optionEl.selected = true;
+        select.appendChild(optionEl);
+      });
+      selectWrap.appendChild(select);
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'rest-timer-btn';
-      btn.title = 'לחץ להתחלת טיימר הפסקה של דקה וחצי (1:30)';
+      btn.title = 'לחץ להתחלת/איפוס טיימר הפסקה';
 
       function updateBtnUI() {
         const timer = activeTimers[workoutId];
         if (!timer) {
-          btn.className = 'rest-timer-btn';
-          btn.textContent = '1:30 ⏱';
+          wrapper.className = 'rest-timer-controls';
+          btn.textContent = `${formatSeconds(selectedSeconds)} ⏱`;
         } else if (timer.remaining <= 0) {
-          btn.className = 'rest-timer-btn done';
+          wrapper.className = 'rest-timer-controls done';
           btn.textContent = '0:00 ✓';
         } else {
-          btn.className = 'rest-timer-btn running';
+          wrapper.className = 'rest-timer-controls running';
           btn.textContent = formatSeconds(timer.remaining);
         }
       }
+
+      select.addEventListener('change', (e) => {
+        selectedSeconds = Number(e.target.value) || 90;
+        saveTimerDuration(workoutId, selectedSeconds);
+        if (activeTimers[workoutId] && activeTimers[workoutId].intervalId) {
+          clearInterval(activeTimers[workoutId].intervalId);
+        }
+        delete activeTimers[workoutId];
+        updateBtnUI();
+      });
 
       updateBtnUI();
 
@@ -576,8 +740,8 @@
           return;
         }
 
-        // Start a fresh 90-second countdown
-        const totalSeconds = 90;
+        // Start a fresh countdown based on selected duration
+        const totalSeconds = selectedSeconds;
         const endTime = Date.now() + totalSeconds * 1000;
         activeTimers[workoutId] = { remaining: totalSeconds, intervalId: null };
         updateBtnUI();
@@ -587,34 +751,38 @@
           if (!activeTimers[workoutId]) return;
           activeTimers[workoutId].remaining = left;
 
+          const currentWrap = document.querySelector(`[data-timer-wrap-id="${workoutId}"]`);
           const currentBtn = document.querySelector(`[data-timer-id="${workoutId}"]`);
           if (left <= 0) {
             clearInterval(activeTimers[workoutId].intervalId);
             activeTimers[workoutId].intervalId = null;
             playTimerBeep();
-            if (currentBtn) {
-              currentBtn.className = 'rest-timer-btn done';
+            if (currentWrap && currentBtn) {
+              currentWrap.className = 'rest-timer-controls done';
               currentBtn.textContent = '0:00 ✓';
             }
             setTimeout(() => {
               if (activeTimers[workoutId] && !activeTimers[workoutId].intervalId) {
                 delete activeTimers[workoutId];
+                const wrapAfter = document.querySelector(`[data-timer-wrap-id="${workoutId}"]`);
                 const btnAfter = document.querySelector(`[data-timer-id="${workoutId}"]`);
-                if (btnAfter) {
-                  btnAfter.className = 'rest-timer-btn';
-                  btnAfter.textContent = '1:30 ⏱';
+                if (wrapAfter && btnAfter) {
+                  wrapAfter.className = 'rest-timer-controls';
+                  btnAfter.textContent = `${formatSeconds(getSavedTimerDuration(workoutId))} ⏱`;
                 }
               }
             }, 3000);
-          } else if (currentBtn) {
-            currentBtn.className = 'rest-timer-btn running';
+          } else if (currentWrap && currentBtn) {
+            currentWrap.className = 'rest-timer-controls running';
             currentBtn.textContent = formatSeconds(left);
           }
         }, 250);
       });
 
       btn.setAttribute('data-timer-id', workoutId);
-      return btn;
+      wrapper.appendChild(btn);
+      wrapper.appendChild(selectWrap);
+      return wrapper;
     }
 
     // Debounced save to cloud + immediate local backup
@@ -740,10 +908,19 @@
         const group = document.createElement('div');
         group.className = 'note-group';
 
+        const labelRow = document.createElement('div');
+        labelRow.className = 'note-label-row';
+
         const label = document.createElement('label');
         label.className = 'note-label';
         label.setAttribute('for', `note_${note.id}`);
         label.textContent = note.label;
+        labelRow.appendChild(label);
+
+        // Add the same unified rest timer next to the "בטן" note
+        if (note.id === 'abs') {
+          labelRow.appendChild(createRestTimerButton('abs'));
+        }
 
         const textarea = document.createElement('textarea');
         textarea.className = 'note-textarea';
@@ -756,7 +933,7 @@
           scheduleSave();
         });
 
-        group.appendChild(label);
+        group.appendChild(labelRow);
         group.appendChild(textarea);
         container.appendChild(group);
         requestAnimationFrame(() => autoResizeTextarea(textarea));
