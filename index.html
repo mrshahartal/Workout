@@ -125,7 +125,7 @@
       gap: 8px;
     }
 
-    /* 90-second rest countdown timer button */
+    /* Unified rest countdown timer button */
     .rest-timer-controls {
       display: inline-flex;
       align-items: center;
@@ -213,46 +213,6 @@
       touch-action: manipulation;
     }
 
-    .rest-timer-select:focus {
-      border-color: #38bdf8;
-    }
-
-    .rest-timer-btn {
-      background-color: #0d1321;
-      color: #e2e8f0;
-      border: 1px solid #38bdf8;
-      border-radius: 8px;
-      padding: 4px 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      touch-action: manipulation;
-      direction: ltr;
-    }
-
-    .rest-timer-btn:active {
-      transform: scale(0.96);
-    }
-
-    .rest-timer-btn.running {
-      background-color: rgba(251, 191, 36, 0.16);
-      color: #fbbf24;
-      border-color: #fbbf24;
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
-    }
-
-    .rest-timer-btn.done {
-      background-color: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border-color: #10b981;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
-    }
-
     .table-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -284,18 +244,6 @@
       background-color: #0d1321;
     }
 
-    /* Locked exercise column */
-    td.exercise-col {
-      padding: 10px 8px;
-      background-color: #151e34;
-      color: #e2e8f0;
-      font-weight: 600;
-      text-align: center;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-      white-space: pre-line;
-    }
-
     /* Dynamic column width rules that adapt to content and screen width */
     .col-exercise { width: 32%; min-width: 105px; }
     .col-weight { width: 20%; min-width: 72px; }
@@ -317,9 +265,9 @@
         white-space: normal;
       }
 
-      td.exercise-col,
       .cell-input,
-      .cell-textarea {
+      .cell-textarea,
+      .exercise-label-btn {
         padding: 8px 5px;
         font-size: 0.92rem;
       }
@@ -360,14 +308,103 @@
       box-shadow: inset 0 0 0 2px #38bdf8;
     }
 
-    /* Highlighted color for the editable exercise column */
+    /* Highlighted color & Traffic-Light Set Tracker for the exercise column */
     td.exercise-cell {
+      position: relative;
       background-color: #131c31;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    td.exercise-cell .exercise-label-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      background: transparent;
+      color: #bae6fd;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 10px 18px 10px 8px;
+      text-align: center;
+      line-height: 1.35;
+      white-space: pre-line;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     td.exercise-cell .cell-textarea {
       color: #bae6fd;
       font-weight: 600;
+    }
+
+    /* Traffic-Light States */
+    /* Stage 0: Default (Blue) */
+    td.exercise-cell.set-stage-0 {
+      background-color: #131c31;
+    }
+
+    /* Stage 1: Set 1 done (Red) */
+    td.exercise-cell.set-stage-1 {
+      background-color: rgba(220, 38, 38, 0.34);
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.55);
+    }
+    td.exercise-cell.set-stage-1 .exercise-label-btn,
+    td.exercise-cell.set-stage-1 .cell-textarea {
+      color: #fecaca;
+    }
+
+    /* Stage 2: Set 2 done (Yellow) */
+    td.exercise-cell.set-stage-2 {
+      background-color: rgba(234, 179, 8, 0.30);
+      box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.55);
+    }
+    td.exercise-cell.set-stage-2 .exercise-label-btn,
+    td.exercise-cell.set-stage-2 .cell-textarea {
+      color: #fef08a;
+    }
+
+    /* Stage 3: Set 3 done (Green) */
+    td.exercise-cell.set-stage-3 {
+      background-color: rgba(22, 163, 74, 0.34);
+      box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.55);
+    }
+    td.exercise-cell.set-stage-3 .exercise-label-btn,
+    td.exercise-cell.set-stage-3 .cell-textarea {
+      color: #bbf7d0;
+    }
+
+    /* Subtle edit button in the corner of the exercise cell */
+    .exercise-edit-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: rgba(186, 230, 253, 0.4);
+      font-size: 0.68rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    .exercise-edit-btn:hover,
+    .exercise-edit-btn:active {
+      background-color: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
     }
 
     /* General Notes Card */
@@ -395,6 +432,46 @@
       font-size: 0.92rem;
       font-weight: 700;
       color: #fbbf24;
+    }
+
+    /* Traffic-light set tracker badge for the "בטן:" label */
+    .note-label-tracker {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background-color: #131c31;
+      color: #bae6fd;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .note-label-tracker.set-stage-0 {
+      background-color: #131c31;
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .note-label-tracker.set-stage-1 {
+      background-color: rgba(220, 38, 38, 0.34);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+
+    .note-label-tracker.set-stage-2 {
+      background-color: rgba(234, 179, 8, 0.30);
+      color: #fef08a;
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .note-label-tracker.set-stage-3 {
+      background-color: rgba(22, 163, 74, 0.34);
+      color: #bbf7d0;
+      border-color: rgba(74, 222, 128, 0.65);
     }
 
     .note-textarea {
@@ -486,12 +563,12 @@
             { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'לחיצת חזה\n(מכונה)', weight: '24.8', notes: '' },
-            { exercise: 'אינקליין', weight: 'מוט ריק', notes: '' },
-            { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :' },
-            { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה ידיות הכי פתוחות' },
-            { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה' },
-            { exercise: 'פטישים בישיבה', weight: '4', notes: '' }
+            { exercise: 'לחיצת חזה\n(מכונה)', weight: '24.8', notes: '', setStage: 0 },
+            { exercise: 'אינקליין', weight: 'מוט ריק', notes: '', setStage: 0 },
+            { exercise: 'כייבל קרוס', weight: '11.3', notes: 'פין מספר :', setStage: 0 },
+            { exercise: 'מכשיר פרפר', weight: '18', notes: 'כיסא הכי למעלה ידיות הכי פתוחות', setStage: 0 },
+            { exercise: "פריצ'ר", weight: 'מוט W ריק', notes: 'בעמידה', setStage: 0 },
+            { exercise: 'פטישים בישיבה', weight: '4', notes: '', setStage: 0 }
           ]
         },
         {
@@ -503,11 +580,11 @@
             { key: 'notes', label: 'הערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'לחיצת כתפיים\n(מכונה)', weight: 'כלום', notes: '' },
-            { exercise: 'הנפה לצדדים\n(מכונה)', weight: 'כלום', notes: '' },
-            { exercise: 'פרפר הפוך\n(מכונה)', weight: '18', notes: '' },
-            { exercise: 'מקבילים במכונה\n(מתח בסיוע)', weight: '92.3', notes: '' },
-            { exercise: 'פשיטת מרפקים בפולי עליון\n(צמות/מוט ישר)', weight: '10', notes: '' }
+            { exercise: 'לחיצת כתפיים\n(מכונה)', weight: 'כלום', notes: '', setStage: 0 },
+            { exercise: 'הנפה לצדדים\n(מכונה)', weight: 'כלום', notes: '', setStage: 0 },
+            { exercise: 'פרפר הפוך\n(מכונה)', weight: '18', notes: '', setStage: 0 },
+            { exercise: 'מקבילים במכונה\n(מתח בסיוע)', weight: '92.3', notes: '', setStage: 0 },
+            { exercise: 'פשיטת מרפקים בפולי עליון\n(צמות/מוט ישר)', weight: '10', notes: '', setStage: 0 }
           ]
         },
         {
@@ -519,11 +596,11 @@
             { key: 'notes', label: 'דגשים והערות', className: 'col-notes', editable: true, type: 'textarea' }
           ],
           rows: [
-            { exercise: 'פולי עליון רחב\nLat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה' },
-            { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה' },
-            { exercise: 'סיוע מתח', weight: '', notes: '' },
-            { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°' },
-            { exercise: 'ירך אחורית\nHamstring Curl', weight: '18', notes: '' }
+            { exercise: 'פולי עליון רחב\nLat Pulldown', weight: '31.5', notes: 'כיסא הכי למטה', setStage: 0 },
+            { exercise: 'חתירה במכונה', weight: '31.5', notes: 'כיסא לא הכי למטה', setStage: 0 },
+            { exercise: 'סיוע מתח', weight: '', notes: '', setStage: 0 },
+            { exercise: 'Leg Press', weight: '11.3', notes: 'כיסא בירידה גדולה מ- 90°', setStage: 0 },
+            { exercise: 'ירך אחורית\nHamstring Curl', weight: '18', notes: '', setStage: 0 }
           ]
         }
       ],
@@ -541,7 +618,8 @@
         {
           id: 'abs',
           label: 'בטן:',
-          text: 'כפיפות בטן במכונה / הרמת ברכיים בתלייה : (משקל 24)'
+          text: 'כפיפות בטן במכונה / הרמת ברכיים בתלייה : (משקל 24)',
+          setStage: 0
         }
       ]
     };
@@ -552,9 +630,8 @@
     let saveDebounceTimer = null;
     let isRemoteUpdate = false;
 
-    // Strip the removed 'sets' column from Workout B and sync exercise names (e.g. \n) from DEFAULT_DATA
-    // Strip the removed 'sets' column from Workout B and make the 'exercise' column editable (RW)
-    // while keeping all user-saved exercise names, weights, and notes intact.
+    // Strip the removed 'sets' column from Workout B, ensure 'exercise' is editable (RW),
+    // and ensure every row has a valid setStage (0=default blue, 1=red, 2=yellow, 3=green)
     function normalizeData(data) {
       if (!data || !Array.isArray(data.workouts)) return data;
       data.workouts.forEach((workout) => {
@@ -565,14 +642,31 @@
             );
           }
 
-          // Ensure the exercise column is editable (RW) even when loaded from older Firebase data
           const exerciseCol = workout.columns.find((col) => col.key === 'exercise');
           if (exerciseCol) {
             exerciseCol.editable = true;
             exerciseCol.type = 'textarea';
           }
         }
+
+        if (Array.isArray(workout.rows)) {
+          workout.rows.forEach((row) => {
+            if (typeof row.setStage !== 'number' || row.setStage < 0 || row.setStage > 3) {
+              row.setStage = 0;
+            }
+          });
+        }
       });
+
+      if (Array.isArray(data.generalNotes)) {
+        data.generalNotes.forEach((note) => {
+          if (note.id === 'abs') {
+            if (typeof note.setStage !== 'number' || note.setStage < 0 || note.setStage > 3) {
+              note.setStage = 0;
+            }
+          }
+        });
+      }
       return data;
     }
 
@@ -733,7 +827,6 @@
       updateBtnUI();
 
       btn.addEventListener('click', () => {
-        // If already running, stop and reset
         if (activeTimers[workoutId] && activeTimers[workoutId].intervalId) {
           clearInterval(activeTimers[workoutId].intervalId);
           delete activeTimers[workoutId];
@@ -741,7 +834,6 @@
           return;
         }
 
-        // Start a fresh countdown based on selected duration
         const totalSeconds = selectedSeconds;
         const endTime = Date.now() + totalSeconds * 1000;
         activeTimers[workoutId] = { remaining: totalSeconds, intervalId: null };
@@ -787,7 +879,7 @@
     }
 
     // Debounced save to cloud + immediate local backup
-    function scheduleSave() {
+    function scheduleSave(immediate = false) {
       saveLocalData();
 
       if (!isFirebaseConfigured || !workoutDocRef || !currentUser || !navigator.onLine) {
@@ -801,6 +893,7 @@
         clearTimeout(saveDebounceTimer);
       }
 
+      const delay = immediate ? 150 : 2000;
       saveDebounceTimer = setTimeout(async () => {
         try {
           await setDoc(workoutDocRef, {
@@ -813,7 +906,93 @@
           console.error('Cloud save error:', err);
           setSyncStatus('error', 'שגיאת סנכרון (נשמר במכשיר)');
         }
-      }, 2000);
+      }, delay);
+    }
+
+    // Build an exercise cell: short tap cycles traffic-light colors, long-press or edit icon opens editing
+    function buildExerciseCell(td, row, wIdx, rIdx) {
+      const stage = typeof row.setStage === 'number' ? row.setStage : 0;
+      td.className = `exercise-cell set-stage-${stage}`;
+      td.innerHTML = '';
+
+      const labelBtn = document.createElement('button');
+      labelBtn.type = 'button';
+      labelBtn.className = 'exercise-label-btn';
+      labelBtn.textContent = row.exercise || '';
+      labelBtn.title = 'לחיצה קצרה: סימון סט (אדום/צהוב/ירוק) | לחיצה ארוכה: עריכה';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'exercise-edit-btn';
+      editBtn.textContent = '✎';
+      editBtn.title = 'ערוך שם תרגיל';
+      editBtn.setAttribute('aria-label', 'ערוך שם תרגיל');
+
+      function openEditMode() {
+        td.innerHTML = '';
+        const textarea = document.createElement('textarea');
+        textarea.className = 'cell-textarea';
+        textarea.value = state.workouts[wIdx].rows[rIdx].exercise || '';
+        textarea.setAttribute('aria-label', 'עריכת שם תרגיל');
+        textarea.addEventListener('input', (e) => {
+          if (isRemoteUpdate) return;
+          autoResizeTextarea(e.target);
+          state.workouts[wIdx].rows[rIdx].exercise = e.target.value;
+          scheduleSave(false);
+        });
+        textarea.addEventListener('blur', () => {
+          buildExerciseCell(td, state.workouts[wIdx].rows[rIdx], wIdx, rIdx);
+        });
+        td.appendChild(textarea);
+        requestAnimationFrame(() => {
+          autoResizeTextarea(textarea);
+          textarea.focus();
+        });
+      }
+
+      let pressTimer = null;
+      let longPressTriggered = false;
+
+      labelBtn.addEventListener('pointerdown', () => {
+        longPressTriggered = false;
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          openEditMode();
+        }, 550);
+      });
+
+      const cancelPress = () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      };
+
+      labelBtn.addEventListener('pointerup', cancelPress);
+      labelBtn.addEventListener('pointerleave', cancelPress);
+      labelBtn.addEventListener('pointercancel', cancelPress);
+
+      labelBtn.addEventListener('click', () => {
+        if (longPressTriggered) {
+          longPressTriggered = false;
+          return;
+        }
+        const currentStage = typeof state.workouts[wIdx].rows[rIdx].setStage === 'number'
+          ? state.workouts[wIdx].rows[rIdx].setStage
+          : 0;
+        const nextStage = (currentStage + 1) % 4;
+        state.workouts[wIdx].rows[rIdx].setStage = nextStage;
+        td.className = `exercise-cell set-stage-${nextStage}`;
+        scheduleSave(true);
+      });
+
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEditMode();
+      });
+
+      td.appendChild(labelBtn);
+      td.appendChild(editBtn);
     }
 
     function renderWorkouts() {
@@ -854,13 +1033,9 @@
 
           workout.columns.forEach((col) => {
             const td = document.createElement('td');
-            if (col.key === 'exercise') {
-              td.className = 'exercise-cell';
-            }
 
-            if (!col.editable) {
-              td.className = 'exercise-col';
-              td.textContent = row[col.key] || '';
+            if (col.key === 'exercise') {
+              buildExerciseCell(td, row, wIdx, rIdx);
             } else if (col.type === 'textarea') {
               const textarea = document.createElement('textarea');
               textarea.className = 'cell-textarea';
@@ -870,7 +1045,7 @@
                 if (isRemoteUpdate) return;
                 autoResizeTextarea(e.target);
                 state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
-                scheduleSave();
+                scheduleSave(false);
               });
               td.appendChild(textarea);
               requestAnimationFrame(() => autoResizeTextarea(textarea));
@@ -883,7 +1058,7 @@
               input.addEventListener('input', (e) => {
                 if (isRemoteUpdate) return;
                 state.workouts[wIdx].rows[rIdx][col.key] = e.target.value;
-                scheduleSave();
+                scheduleSave(false);
               });
               td.appendChild(input);
             }
@@ -912,15 +1087,30 @@
         const labelRow = document.createElement('div');
         labelRow.className = 'note-label-row';
 
-        const label = document.createElement('label');
-        label.className = 'note-label';
-        label.setAttribute('for', `note_${note.id}`);
-        label.textContent = note.label;
-        labelRow.appendChild(label);
-
-        // Add the same unified rest timer next to the "בטן" note
         if (note.id === 'abs') {
+          const absBtn = document.createElement('button');
+          absBtn.type = 'button';
+          const stage = typeof note.setStage === 'number' ? note.setStage : 0;
+          absBtn.className = `note-label-tracker set-stage-${stage}`;
+          absBtn.textContent = note.label;
+          absBtn.title = 'לחיצה קצרה: סימון סט (אדום / צהוב / ירוק)';
+          absBtn.addEventListener('click', () => {
+            const currentStage = typeof state.generalNotes[nIdx].setStage === 'number'
+              ? state.generalNotes[nIdx].setStage
+              : 0;
+            const nextStage = (currentStage + 1) % 4;
+            state.generalNotes[nIdx].setStage = nextStage;
+            absBtn.className = `note-label-tracker set-stage-${nextStage}`;
+            scheduleSave(true);
+          });
+          labelRow.appendChild(absBtn);
           labelRow.appendChild(createRestTimerButton('abs'));
+        } else {
+          const label = document.createElement('label');
+          label.className = 'note-label';
+          label.setAttribute('for', `note_${note.id}`);
+          label.textContent = note.label;
+          labelRow.appendChild(label);
         }
 
         const textarea = document.createElement('textarea');
@@ -931,7 +1121,7 @@
           if (isRemoteUpdate) return;
           autoResizeTextarea(e.target);
           state.generalNotes[nIdx].text = e.target.value;
-          scheduleSave();
+          scheduleSave(false);
         });
 
         group.appendChild(labelRow);
@@ -980,8 +1170,7 @@
                 isRemoteUpdate = false;
               }
             } else {
-              // Initialize cloud document with default data on first run
-              scheduleSave();
+              scheduleSave(true);
             }
             setSyncStatus('synced', 'מסונכרן לענן ✓');
           },
