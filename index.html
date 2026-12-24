@@ -407,6 +407,128 @@
       color: #e0f2fe;
     }
 
+    /* Subtle delete row button in the opposite top corner of the exercise cell */
+    .exercise-delete-btn {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: rgba(248, 113, 113, 0.45);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    .exercise-delete-btn:hover,
+    .exercise-delete-btn:active {
+      background-color: rgba(244, 63, 94, 0.22);
+      color: #fecaca;
+    }
+
+    /* Add row button bar under each workout table */
+    .workout-footer {
+      padding: 8px 12px;
+      background-color: #121a2e;
+      border-top: 1px solid #263354;
+      display: flex;
+      justify-content: center;
+    }
+
+    .add-row-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .add-row-btn:hover,
+    .add-row-btn:active {
+      background: rgba(56, 189, 248, 0.24);
+      color: #e0f2fe;
+    }
+
+    /* Custom inline confirmation modal for deleting a row */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 13, 20, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #172038;
+      border: 1px solid #2b3a5f;
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #2b3a5f;
+      touch-action: manipulation;
+    }
+
+    .modal-btn-cancel {
+      background-color: #121a2e;
+      color: #cbd5e1;
+    }
+
+    .modal-btn-confirm {
+      background-color: #e11d48;
+      color: #ffffff;
+      border-color: #e11d48;
+    }
+
     /* General Notes Card */
     .notes-body {
       padding: 14px;
@@ -532,6 +654,18 @@
     </footer>
   </div>
 
+  <!-- Custom Delete Row Confirmation Modal -->
+  <div class="modal-overlay" id="deleteRowModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+      <h3 id="deleteModalTitle">מחיקת שורה</h3>
+      <p id="deleteModalText">האם למחוק את התרגיל הזה?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel" id="cancelDeleteBtn">ביטול</button>
+        <button type="button" class="modal-btn modal-btn-confirm" id="confirmDeleteBtn">מחק</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Lightweight Firebase Firestore Integration (ES Modules v10) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -629,6 +763,42 @@
     let currentUser = null;
     let saveDebounceTimer = null;
     let isRemoteUpdate = false;
+    let pendingDelete = null;
+
+    const deleteRowModal = document.getElementById('deleteRowModal');
+    const deleteModalText = document.getElementById('deleteModalText');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    function openDeleteModal(wIdx, rIdx, exerciseName) {
+      pendingDelete = { wIdx, rIdx };
+      const cleanName = (exerciseName || '').replace(/\n/g, ' ').trim();
+      deleteModalText.textContent = cleanName
+        ? `האם למחוק את "${cleanName}"?`
+        : 'האם למחוק את השורה הזו?';
+      deleteRowModal.classList.add('active');
+    }
+
+    function closeDeleteModal() {
+      pendingDelete = null;
+      deleteRowModal.classList.remove('active');
+    }
+
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    deleteRowModal.addEventListener('click', (e) => {
+      if (e.target === deleteRowModal) closeDeleteModal();
+    });
+
+    confirmDeleteBtn.addEventListener('click', () => {
+      if (!pendingDelete) return;
+      const { wIdx, rIdx } = pendingDelete;
+      if (state.workouts[wIdx] && Array.isArray(state.workouts[wIdx].rows)) {
+        state.workouts[wIdx].rows.splice(rIdx, 1);
+        renderWorkouts();
+        scheduleSave(true);
+      }
+      closeDeleteModal();
+    });
 
     // Strip the removed 'sets' column from Workout B, ensure 'exercise' is editable (RW),
     // and ensure every row has a valid setStage (0=default blue, 1=red, 2=yellow, 3=green)
@@ -928,6 +1098,17 @@
       editBtn.title = 'ערוך שם תרגיל';
       editBtn.setAttribute('aria-label', 'ערוך שם תרגיל');
 
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'exercise-delete-btn';
+      deleteBtn.textContent = '×';
+      deleteBtn.title = 'מחק שורה';
+      deleteBtn.setAttribute('aria-label', 'מחק שורה');
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDeleteModal(wIdx, rIdx, row.exercise);
+      });
+
       function openEditMode() {
         td.innerHTML = '';
         const textarea = document.createElement('textarea');
@@ -993,6 +1174,7 @@
 
       td.appendChild(labelBtn);
       td.appendChild(editBtn);
+      td.appendChild(deleteBtn);
     }
 
     function renderWorkouts() {
@@ -1072,6 +1254,26 @@
         table.appendChild(tbody);
         wrapper.appendChild(table);
         card.appendChild(wrapper);
+
+        const footer = document.createElement('div');
+        footer.className = 'workout-footer';
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'add-row-btn';
+        addBtn.textContent = '+ הוסף שורה';
+        addBtn.addEventListener('click', () => {
+          state.workouts[wIdx].rows.push({
+            exercise: 'תרגיל חדש',
+            weight: '',
+            notes: '',
+            setStage: 0
+          });
+          renderWorkouts();
+          scheduleSave(true);
+        });
+        footer.appendChild(addBtn);
+        card.appendChild(footer);
+
         container.appendChild(card);
       });
     }
